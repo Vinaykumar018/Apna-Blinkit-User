@@ -1,11 +1,16 @@
+import { ImageSource } from 'expo-image';
+
+import { StoreCategoryFilter } from '@/features/stores/types/stores.types';
+
+export type AppImageSource = ImageSource | string | number;
+
 export interface HeroBannerItem {
   id: string;
-  title: string;
+  titlePrefix: string;
+  titleHighlight?: string;
   subtitle: string;
-  locationBadge: string;
   primaryCta: string;
-  secondaryCta: string;
-  imageUrl: string;
+  image: AppImageSource;
   backgroundColor: string;
   isDarkTheme?: boolean;
 }
@@ -13,7 +18,9 @@ export interface HeroBannerItem {
 export interface CategoryItem {
   id: string;
   name: string;
-  imageUrl: string;
+  nameHi: string;
+  storeCategory: StoreCategoryFilter;
+  image: AppImageSource;
   tintColor: string;
 }
 
@@ -25,7 +32,7 @@ export interface StoreItem {
   reviewCount: number;
   distance: string;
   isOpen: boolean;
-  imageUrl: string;
+  image: AppImageSource;
 }
 
 export interface ProductItem {
@@ -44,11 +51,11 @@ export interface OfferItem {
   id: string;
   title: string;
   subtitle: string;
-  badgeText: string;
-  ctaLabel: string;
+  badgePrefix: string;
+  badgeHighlight: string;
   code?: string;
   backgroundColor: string;
   accentColor: string;
   textColor: string;
-  imageUrl: string;
+  image: AppImageSource;
 }

@@ -7,13 +7,25 @@ interface SectionHeaderProps {
   title: string;
   actionLabel?: string;
   onActionPress?: () => void;
+  iconName?: keyof typeof Ionicons.glyphMap;
+  iconColor?: string;
 }
 
-export function SectionHeader({ title, actionLabel, onActionPress }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  actionLabel,
+  onActionPress,
+  iconName,
+  iconColor = theme.colors.accent,
+}: SectionHeaderProps) {
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
-        <View style={styles.accentBar} />
+        {iconName ? (
+          <Ionicons name={iconName} size={18} color={iconColor} />
+        ) : (
+          <View style={styles.accentBar} />
+        )}
         <Text style={styles.title} numberOfLines={1}>
           {title}
         </Text>
@@ -53,7 +65,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     color: theme.colors.text,
     fontFamily: theme.typography.fonts.bold,
-    fontSize: 17,
+    fontSize: 16,
   },
   actionButton: {
     flexDirection: 'row',

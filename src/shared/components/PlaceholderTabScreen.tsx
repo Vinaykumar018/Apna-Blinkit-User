@@ -3,23 +3,24 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { theme } from '@/core/theme';
+import { PageHeader } from '@/shared/components/PageHeader';
 
 interface PlaceholderTabScreenProps {
   title: string;
   subtitle: string;
   iconName: keyof typeof Ionicons.glyphMap;
+  onBackPress?: () => void;
 }
 
 export function PlaceholderTabScreen({
   title,
   subtitle,
   iconName,
+  onBackPress,
 }: PlaceholderTabScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{title}</Text>
-      </View>
+      <PageHeader title={title} iconName={iconName} onBackPress={onBackPress} />
       <View style={styles.body}>
         <View style={styles.iconCircle}>
           <Ionicons name={iconName} size={36} color={theme.colors.primary} />
@@ -34,20 +35,11 @@ export function PlaceholderTabScreen({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  header: {
     backgroundColor: theme.colors.primary,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.md,
-  },
-  headerTitle: {
-    color: theme.colors.surface,
-    fontFamily: theme.typography.fonts.bold,
-    fontSize: theme.typography.sizes.lg,
   },
   body: {
     flex: 1,
+    backgroundColor: theme.colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     padding: theme.spacing.lg,

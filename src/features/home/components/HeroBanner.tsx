@@ -14,20 +14,22 @@ import {
 
 import { theme } from '@/core/theme';
 import { HeroBannerItem } from '@/features/home/types/home.types';
+import { AppLanguage } from '@/store';
 
 interface HeroBannerProps {
   banners: HeroBannerItem[];
-  onShopNowPress?: () => void;
-  onExploreStoresPress?: () => void;
+  language?: AppLanguage;
+  onShopNowPress?: (banner: HeroBannerItem) => void;
 }
 
 export function HeroBanner({
   banners,
+  language = 'en',
   onShopNowPress,
-  onExploreStoresPress,
 }: HeroBannerProps) {
   const { width } = useWindowDimensions();
   const [activeIndex, setActiveIndex] = useState(0);
+  const isHindi = language === 'hi';
 
   const horizontalMargin = theme.spacing.md;
   const slideWidth = Math.min(width - horizontalMargin * 2, 680);
@@ -53,47 +55,91 @@ export function HeroBanner({
       >
         {banners.map((banner) => {
           const isDark = Boolean(banner.isDarkTheme);
-          const headingColor = isDark ? theme.colors.surface : theme.colors.primaryDark;
-          const bodyColor = isDark ? theme.colors.primaryLight : theme.colors.text;
+          const prefixColor = isDark ? theme.colors.surface : theme.colors.primaryDark;
+          const bodyColor = isDark ? theme.colors.primaryLight : '#4B5563';
 
           return (
-            <View
+            <Pressable
               key={banner.id}
+              onPress={() => onShopNowPress?.(banner)}
               style={[
                 styles.card,
                 { width: slideWidth, backgroundColor: banner.backgroundColor },
               ]}
             >
+              {!isDark ? (
+                <>
+                  <View style={styles.glowTopLeft} />
+                  <View style={styles.glowBottomRight} />
+                </>
+              ) : null}
+
               <View style={styles.leftColumn}>
-                <View style={styles.locationChip}>
-                  <Ionicons name="location" size={12} color={theme.colors.accent} />
-                  <Text style={styles.locationChipText}>{banner.locationBadge}</Text>
+                <View style={styles.titleBlock}>
+                  <Text
+                    style={[
+                      styles.titlePrefix,
+                      { color: prefixColor },
+                      isHindi && { fontFamily: theme.typography.fonts.hindiBold },
+                    ]}
+                  >
+                    {banner.titlePrefix}
+                  </Text>
+                  {banner.titleHighlight ? (
+                    <View style={styles.highlightWrap}>
+                      <Text
+                        style={[
+                          styles.titleHighlight,
+                          isHindi && { fontFamily: theme.typography.fonts.hindiBold },
+                        ]}
+                      >
+                        {banner.titleHighlight}
+                      </Text>
+                      <View style={styles.highlightUnderline} />
+                    </View>
+                  ) : null}
                 </View>
 
-                <Text style={[styles.title, { color: headingColor }]}>{banner.title}</Text>
-                <Text style={[styles.subtitle, { color: bodyColor }]} numberOfLines={3}>
+                <Text
+                  style={[
+                    styles.subtitle,
+                    { color: bodyColor },
+                    isHindi && { fontFamily: theme.typography.fonts.hindiRegular },
+                  ]}
+                  numberOfLines={2}
+                >
                   {banner.subtitle}
                 </Text>
 
-                <View style={styles.ctaRow}>
-                  <Pressable onPress={onShopNowPress} style={styles.primaryBtn}>
-                    <Text style={styles.primaryBtnText}>{banner.primaryCta}</Text>
-                    <Ionicons name="arrow-forward" size={14} color={theme.colors.surface} />
-                  </Pressable>
-
-                  <Pressable onPress={onExploreStoresPress} style={styles.secondaryBtn}>
-                    <Text style={styles.secondaryBtnText}>{banner.secondaryCta}</Text>
-                  </Pressable>
-                </View>
+                <Pressable
+                  onPress={() => onShopNowPress?.(banner)}
+                  style={styles.primaryBtn}
+                >
+                  <Text
+                    style={[
+                      styles.primaryBtnText,
+                      isHindi && { fontFamily: theme.typography.fonts.hindiBold },
+                    ]}
+                  >
+                    {banner.primaryCta}
+                  </Text>
+                  <Ionicons name="arrow-forward" size={14} color={theme.colors.surface} />
+                </Pressable>
               </View>
 
-              <Image
-                source={{ uri: banner.imageUrl }}
-                style={styles.bannerImage}
-                contentFit="cover"
-                transition={200}
-              />
-            </View>
+              <View style={styles.imageContainer}>
+                <Image
+                  source={
+                    typeof banner.image === 'string'
+                      ? { uri: banner.image }
+                      : banner.image
+                  }
+                  style={styles.bannerImage}
+                  contentFit="cover"
+                  transition={200}
+                />
+              </View>
+            </Pressable>
           );
         })}
       </ScrollView>
@@ -112,7 +158,7 @@ export function HeroBanner({
 
 const styles = StyleSheet.create({
   section: {
-    gap: theme.spacing.sm,
+    gap: 8,
   },
   scrollContent: {
     paddingHorizontal: theme.spacing.md,
@@ -120,81 +166,101 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: theme.radius.lg,
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: theme.spacing.sm,
-    minHeight: 176,
+    minHeight: 150,
     overflow: 'hidden',
+    shadowColor: theme.colors.primaryDark,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  glowTopLeft: {
+    position: 'absolute',
+    top: -36,
+    left: -30,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: 'rgba(255, 255, 255, 0.55)',
+  },
+  glowBottomRight: {
+    position: 'absolute',
+    bottom: -44,
+    right: -20,
+    width: 156,
+    height: 156,
+    borderRadius: 78,
+    backgroundColor: 'rgba(109, 40, 217, 0.09)',
   },
   leftColumn: {
     flex: 1,
-    gap: 6,
+    gap: 8,
+    alignItems: 'flex-start',
   },
-  locationChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: theme.colors.surface,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    gap: 4,
+  titleBlock: {
+    gap: 1,
   },
-  locationChipText: {
-    color: theme.colors.text,
-    fontFamily: theme.typography.fonts.semiBold,
-    fontSize: 10,
-  },
-  title: {
+  titlePrefix: {
     fontFamily: theme.typography.fonts.bold,
     fontSize: 19,
-    lineHeight: 24,
+    lineHeight: 23,
+  },
+  highlightWrap: {
+    alignSelf: 'flex-start',
+  },
+  titleHighlight: {
+    color: theme.colors.accent,
+    fontFamily: theme.typography.fonts.bold,
+    fontSize: 19,
+    lineHeight: 23,
+  },
+  highlightUnderline: {
+    height: 2.5,
+    width: '90%',
+    backgroundColor: theme.colors.accent,
+    borderRadius: 2,
+    marginTop: 1,
   },
   subtitle: {
     fontFamily: theme.typography.fonts.regular,
     fontSize: 12,
-    lineHeight: 17,
-  },
-  ctaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 4,
+    lineHeight: 16.5,
   },
   primaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.colors.accent,
-    paddingHorizontal: 12,
+    paddingHorizontal: 15,
     paddingVertical: 8,
     borderRadius: 20,
-    gap: 4,
+    gap: 5,
+    marginTop: 2,
+    shadowColor: theme.colors.accent,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 2,
   },
   primaryBtnText: {
     color: theme.colors.surface,
     fontFamily: theme.typography.fonts.semiBold,
-    fontSize: 12,
+    fontSize: 12.5,
   },
-  secondaryBtn: {
-    backgroundColor: theme.colors.surface,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  secondaryBtnText: {
-    color: theme.colors.primaryDark,
-    fontFamily: theme.typography.fonts.medium,
-    fontSize: 12,
+  imageContainer: {
+    width: 126,
+    height: 122,
+    borderRadius: theme.radius.md,
+    overflow: 'hidden',
   },
   bannerImage: {
-    width: 104,
-    height: 128,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
+    width: '100%',
+    height: '100%',
   },
   dotsRow: {
     flexDirection: 'row',
@@ -206,10 +272,12 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: theme.colors.border,
+    backgroundColor: '#D6CCF5',
   },
   dotActive: {
-    width: 18,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
     backgroundColor: theme.colors.primary,
   },
 });

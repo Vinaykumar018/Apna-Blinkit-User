@@ -1,97 +1,116 @@
 import { Image } from 'expo-image';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { theme } from '@/core/theme';
 import { CategoryItem } from '@/features/home/types/home.types';
 import { SectionHeader } from '@/shared/components/SectionHeader';
+import { AppLanguage } from '@/store';
 
 interface CategorySectionProps {
+  title: string;
+  actionLabel: string;
   categories: CategoryItem[];
-  selectedCategoryId: string | null;
-  onSelectCategory: (categoryId: string | null) => void;
-  onViewAllPress?: () => void;
+  language?: AppLanguage;
+  onSelectCategory: (category: CategoryItem) => void;
+  onAllCategoriesPress?: () => void;
 }
 
 export function CategorySection({
+  title,
+  actionLabel,
   categories,
-  selectedCategoryId,
+  language = 'en',
   onSelectCategory,
-  onViewAllPress,
+  onAllCategoriesPress,
 }: CategorySectionProps) {
+  const { width } = useWindowDimensions();
+  const isHindi = language === 'hi';
+
+  const horizontalPadding = theme.spacing.md * 2;
+  const gridGap = 10;
+  const containerWidth = Math.min(width, 720);
+  const tileWidth = Math.floor((containerWidth - horizontalPadding - gridGap * 3) / 4);
+
   return (
     <View style={styles.section}>
-      <View style={styles.headerPadding}>
-        <SectionHeader
-          title="Shop by Category"
-          actionLabel="View All"
-          onActionPress={onViewAllPress}
-        />
-      </View>
+      <SectionHeader
+        title={title}
+        actionLabel={actionLabel}
+        onActionPress={onAllCategoriesPress}
+        iconName="grid-outline"
+        iconColor={theme.colors.primary}
+      />
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        {categories.map((category) => {
-          const isSelected = selectedCategoryId === category.id;
-          return (
-            <Pressable
-              key={category.id}
-              onPress={() => onSelectCategory(isSelected ? null : category.id)}
-              style={[styles.card, isSelected && styles.cardSelected]}
+      <View style={styles.grid}>
+        {categories.map((category) => (
+          <Pressable
+            key={category.id}
+            onPress={() => onSelectCategory(category)}
+            style={({ pressed }) => [
+              styles.card,
+              {
+                width: tileWidth,
+                backgroundColor: category.tintColor,
+                opacity: pressed ? 0.88 : 1,
+              },
+            ]}
+          >
+            <View style={styles.imageWrap}>
+              <Image
+                source={
+                  typeof category.image === 'string'
+                    ? { uri: category.image }
+                    : category.image
+                }
+                style={styles.image}
+                contentFit="cover"
+                transition={200}
+              />
+            </View>
+            <Text
+              style={[
+                styles.label,
+                isHindi && { fontFamily: theme.typography.fonts.hindiMedium },
+              ]}
+              numberOfLines={2}
             >
-              <View style={[styles.imageWrap, { backgroundColor: category.tintColor }]}>
-                <Image
-                  source={{ uri: category.imageUrl }}
-                  style={styles.image}
-                  contentFit="cover"
-                  transition={200}
-                />
-              </View>
-              <Text
-                style={[styles.label, isSelected && styles.labelSelected]}
-                numberOfLines={2}
-              >
-                {category.name}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+              {isHindi ? category.nameHi : category.name}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   section: {
-    marginTop: theme.spacing.xs,
-  },
-  headerPadding: {
     paddingHorizontal: theme.spacing.md,
   },
-  scrollContent: {
-    paddingHorizontal: theme.spacing.md,
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 10,
   },
   card: {
-    width: 88,
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    padding: 8,
+    borderRadius: 14,
+    paddingTop: 8,
+    paddingBottom: 9,
+    paddingHorizontal: 5,
     alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 96,
     gap: 6,
-  },
-  cardSelected: {
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.primaryLight,
+    shadowColor: '#222222',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
   },
   imageWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: theme.radius.sm + 2,
+    width: 54,
+    height: 50,
+    borderRadius: 10,
     overflow: 'hidden',
   },
   image: {
@@ -100,13 +119,9 @@ const styles = StyleSheet.create({
   },
   label: {
     color: theme.colors.text,
-    fontFamily: theme.typography.fonts.medium,
+    fontFamily: theme.typography.fonts.semiBold,
     fontSize: 11,
     textAlign: 'center',
     lineHeight: 14,
-  },
-  labelSelected: {
-    color: theme.colors.primary,
-    fontFamily: theme.typography.fonts.semiBold,
   },
 });

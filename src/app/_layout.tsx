@@ -10,117 +10,18 @@ import {
   Rubik_700Bold,
   useFonts,
 } from '@expo-google-fonts/rubik';
-import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 
-import { theme } from '@/core/theme';
-import { store } from '@/store';
-import { useAppSelector } from '@/store/hooks';
+import { STORAGE_KEYS } from '@/core/constants/appConstants';
+import { getStorageItem } from '@/core/storage/asyncStorage';
+import { AppLanguage, setLanguage, store } from '@/store';
 
 SplashScreen.preventAutoHideAsync();
-
-function AppTabs() {
-  const cartQuantities = useAppSelector((state) => state.app.cartQuantities);
-  const cartCount = Object.values(cartQuantities).reduce((sum, qty) => sum + qty, 0);
-
-  return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          borderTopColor: theme.colors.border,
-          height: 62,
-          paddingBottom: 8,
-          paddingTop: 6,
-        },
-        tabBarLabelStyle: {
-          fontFamily: theme.typography.fonts.medium,
-          fontSize: 11,
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'home' : 'home-outline'}
-              size={22}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="categories"
-        options={{
-          title: 'Categories',
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'grid' : 'grid-outline'}
-              size={22}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="cart"
-        options={{
-          title: 'Cart',
-          tabBarBadge: cartCount > 0 ? cartCount : undefined,
-          tabBarBadgeStyle: {
-            backgroundColor: theme.colors.accent,
-            color: theme.colors.surface,
-            fontFamily: theme.typography.fonts.bold,
-            fontSize: 10,
-          },
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'cart' : 'cart-outline'}
-              size={22}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="orders"
-        options={{
-          title: 'Orders',
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'receipt' : 'receipt-outline'}
-              size={22}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'person' : 'person-outline'}
-              size={22}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
-            />
-          ),
-        }}
-      />
-    </Tabs>
-  );
-}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -139,14 +40,43 @@ export default function RootLayout() {
     }
   }, [fontsLoaded, fontError]);
 
+  useEffect(() => {
+    let isMounted = true;
+    getStorageItem(STORAGE_KEYS.selectedLanguage)
+      .then((savedLang) => {
+        if (isMounted && (savedLang === 'en' || savedLang === 'hi')) {
+          store.dispatch(setLanguage(savedLang as AppLanguage));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   if (!fontsLoaded && !fontError) {
     return null;
   }
 
   return (
-    <Provider store={store}>
-      <StatusBar style="light" />
-      <AppTabs />
-    </Provider>
+    <SafeAreaProvider>
+      <Provider store={store}>
+        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="auth/welcome" />
+          <Stack.Screen name="auth/mobile" />
+          <Stack.Screen name="auth/otp" />
+          <Stack.Screen name="store/[id]" />
+          <Stack.Screen name="product/[id]" />
+          <Stack.Screen name="cart" />
+          <Stack.Screen name="checkout" />
+          <Stack.Screen name="order/[id]" />
+          <Stack.Screen name="profile/[section]" />
+          <Stack.Screen name="categories" />
+        </Stack>
+      </Provider>
+    </SafeAreaProvider>
   );
 }

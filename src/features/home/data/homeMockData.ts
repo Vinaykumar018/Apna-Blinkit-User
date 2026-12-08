@@ -5,153 +5,182 @@ import {
   ProductItem,
   StoreItem,
 } from '@/features/home/types/home.types';
+import { AppLanguage } from '@/store';
 
-export const HERO_BANNERS: HeroBannerItem[] = [
-  {
-    id: 'banner-1',
-    title: 'Apni dukaan,\nab aapke ghar!',
-    subtitle:
-      'Fresh groceries and daily essentials from your trusted local stores, delivered to your doorstep.',
-    locationBadge: 'Now in Kannauj, UP',
-    primaryCta: 'Shop Now',
-    secondaryCta: 'Explore Stores',
-    imageUrl:
-      'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80',
-    backgroundColor: '#EDE9FE',
-  },
-  {
-    id: 'banner-2',
-    title: 'Roz ki zaroorat,\nroz ki bachat!',
-    subtitle:
-      'Save up to 30% on fresh vegetables, atta, dal, milk and everyday kitchen essentials.',
-    locationBadge: 'Daily Deals',
-    primaryCta: 'Grab Deals',
-    secondaryCta: 'View Offers',
-    imageUrl:
-      'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80',
-    backgroundColor: '#5B21B6',
-    isDarkTheme: true,
-  },
-  {
-    id: 'banner-3',
-    title: 'First Order\nFlat ₹100 OFF',
-    subtitle:
-      'Use code APNA100 on your first grocery delivery from nearby trusted kirana stores.',
-    locationBadge: 'Code: APNA100',
-    primaryCta: 'Order Now',
-    secondaryCta: 'See Products',
-    imageUrl:
-      'https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&w=600&q=80',
-    backgroundColor: '#FFF4E5',
-  },
-];
+const HERO_BASKET_IMG = require('@/assets/images/home/hero-basket.jpg');
+const OFFERS_BAG_IMG = require('@/assets/images/home/offers-bag.jpg');
+const KIRANA_STORE_IMG = require('@/assets/images/home/kirana-store.jpg');
+const SABZI_STORE_IMG = require('@/assets/images/home/sabzi-store.jpg');
+const DAIRY_STORE_IMG = require('@/assets/images/home/dairy-store.jpg');
+
+const CAT_VEGETABLES_IMG = require('@/assets/images/home/cat-vegetables.jpg');
+const CAT_FRUITS_IMG = require('@/assets/images/home/cat-fruits.jpg');
+const CAT_DAIRY_IMG = require('@/assets/images/home/cat-dairy.jpg');
+const CAT_STAPLES_IMG = require('@/assets/images/home/cat-staples.jpg');
+const CAT_SNACKS_IMG = require('@/assets/images/home/cat-snacks.jpg');
+const CAT_HOUSEHOLD_IMG = require('@/assets/images/home/cat-household.jpg');
+
+export function getHeroBanners(language: AppLanguage): HeroBannerItem[] {
+  if (language === 'hi') {
+    return [
+      {
+        id: 'banner-1',
+        titlePrefix: 'अपनी दुकान,',
+        titleHighlight: 'अब आपके घर!',
+        subtitle: 'आपके भरोसेमंद स्थानीय स्टोर से\nताज़ा किराना और सब्ज़ी।',
+        primaryCta: 'स्टोर देखें',
+        image: HERO_BASKET_IMG,
+        backgroundColor: '#EFE8FF',
+      },
+      {
+        id: 'banner-2',
+        titlePrefix: 'रोज़ की ज़रूरत,',
+        titleHighlight: 'रोज़ की बचत!',
+        subtitle: 'सब्ज़ी, आटा, दाल और दूध पर\n30% तक की बचत पाएं।',
+        primaryCta: 'ऑफर देखें',
+        image:
+          'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80',
+        backgroundColor: '#5B21B6',
+        isDarkTheme: true,
+      },
+      {
+        id: 'banner-3',
+        titlePrefix: 'पहला ऑर्डर,',
+        titleHighlight: 'Flat ₹100 OFF!',
+        subtitle: 'पहले किराना डिलीवरी ऑर्डर पर\nकोड APNA100 उपयोग करें।',
+        primaryCta: 'अभी ऑर्डर करें',
+        image:
+          'https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&w=600&q=80',
+        backgroundColor: '#FFF4E5',
+      },
+    ];
+  }
+
+  return [
+    {
+      id: 'banner-1',
+      titlePrefix: 'Apni dukaan,',
+      titleHighlight: 'ab aapke ghar!',
+      subtitle: 'Fresh groceries from your\ntrusted local stores.',
+      primaryCta: 'Explore Stores',
+      image: HERO_BASKET_IMG,
+      backgroundColor: '#EFE8FF',
+    },
+    {
+      id: 'banner-2',
+      titlePrefix: 'Roz ki zaroorat,',
+      titleHighlight: 'roz ki bachat!',
+      subtitle: 'Save up to 30% on fresh vegetables,\natta, dal, milk & daily essentials.',
+      primaryCta: 'Explore Stores',
+      image:
+        'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80',
+      backgroundColor: '#5B21B6',
+      isDarkTheme: true,
+    },
+    {
+      id: 'banner-3',
+      titlePrefix: 'First Order,',
+      titleHighlight: 'Flat ₹100 OFF!',
+      subtitle: 'Use code APNA100 on your first\nlocal kirana store delivery.',
+      primaryCta: 'Explore Stores',
+      image:
+        'https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&w=600&q=80',
+      backgroundColor: '#FFF4E5',
+    },
+  ];
+}
+
+export const HERO_BANNERS: HeroBannerItem[] = getHeroBanners('en');
 
 export const HOME_CATEGORIES: CategoryItem[] = [
   {
     id: 'vegetables',
-    name: 'Fresh Vegetables',
-    imageUrl:
-      'https://images.unsplash.com/photo-1566385101042-1a0aa0c12e8c?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#ECFDF5',
+    name: 'Vegetables',
+    nameHi: 'सब्ज़ियाँ',
+    storeCategory: 'sabzi',
+    image: CAT_VEGETABLES_IMG,
+    tintColor: '#E7F6EC',
   },
   {
     id: 'fruits',
-    name: 'Fresh Fruits',
-    imageUrl:
-      'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#FFF1F2',
+    name: 'Fruits',
+    nameHi: 'ताज़े फल',
+    storeCategory: 'fruits',
+    image: CAT_FRUITS_IMG,
+    tintColor: '#FCE8EC',
   },
   {
     id: 'dairy',
-    name: 'Milk & Dairy',
-    imageUrl:
-      'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#EFF6FF',
+    name: 'Dairy &\nBread',
+    nameHi: 'डेयरी और\nब्रेड',
+    storeCategory: 'dairy',
+    image: CAT_DAIRY_IMG,
+    tintColor: '#E8F1FD',
   },
   {
     id: 'staples',
-    name: 'Atta, Rice & Dal',
-    imageUrl:
-      'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#FEFCE8',
-  },
-  {
-    id: 'oil-masala',
-    name: 'Oil & Masala',
-    imageUrl:
-      'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#FFF7ED',
+    name: 'Atta, Rice\n& Dal',
+    nameHi: 'आटा, चावल\nऔर दाल',
+    storeCategory: 'kirana',
+    image: CAT_STAPLES_IMG,
+    tintColor: '#FDF2E3',
   },
   {
     id: 'snacks',
-    name: 'Snacks & Biscuits',
-    imageUrl:
-      'https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#FEF2F2',
+    name: 'Snacks\n& Biscuits',
+    nameHi: 'स्नैक्स और\nबिस्कुट',
+    storeCategory: 'kirana',
+    image: CAT_SNACKS_IMG,
+    tintColor: '#FDECE4',
   },
   {
-    id: 'drinks',
-    name: 'Cold Drinks',
-    imageUrl:
+    id: 'beverages',
+    name: 'Beverages',
+    nameHi: 'ड्रिंक्स और\nजूस',
+    storeCategory: 'kirana',
+    image:
       'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#F0F9FF',
-  },
-  {
-    id: 'household',
-    name: 'Household Essentials',
-    imageUrl:
-      'https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#EEF2FF',
+    tintColor: '#FBEAEF',
   },
   {
     id: 'personal-care',
-    name: 'Personal Care',
-    imageUrl:
-      'https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#FAF5FF',
+    name: 'Personal\nCare',
+    nameHi: 'पर्सनल\nकेयर',
+    storeCategory: 'kirana',
+    image:
+      'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=300&q=80',
+    tintColor: '#F3EEFF',
   },
   {
-    id: 'baby-care',
-    name: 'Baby Care',
-    imageUrl:
-      'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=300&q=80',
-    tintColor: '#ECFEFF',
+    id: 'household',
+    name: 'Household\n& Cleaning',
+    nameHi: 'घरेलू और\nसफ़ाई',
+    storeCategory: 'kirana',
+    image: CAT_HOUSEHOLD_IMG,
+    tintColor: '#EDE8FD',
   },
 ];
 
 export const NEARBY_STORES: StoreItem[] = [
   {
     id: 'store-1',
-    name: 'Gupta General Store',
-    subtitle: 'Kirana & Daily Essentials',
+    name: 'Gupta Kirana Store',
+    subtitle: 'Grocery • Daily Essentials',
     rating: 4.6,
     reviewCount: 328,
     distance: '0.8 km',
     isOpen: true,
-    imageUrl:
-      'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=500&q=80',
+    image: KIRANA_STORE_IMG,
   },
   {
     id: 'store-2',
-    name: 'Sharma Kirana Store',
-    subtitle: 'Kirana, Groceries & Household',
+    name: 'Ramesh Sabzi Bhandar',
+    subtitle: 'Fresh Vegetables & Fruits',
     rating: 4.5,
     reviewCount: 219,
     distance: '1.2 km',
     isOpen: true,
-    imageUrl:
-      'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=500&q=80',
-  },
-  {
-    id: 'store-3',
-    name: 'Verma Fresh Mart',
-    subtitle: 'Fruits, Vegetables & Groceries',
-    rating: 4.7,
-    reviewCount: 412,
-    distance: '1.5 km',
-    isOpen: true,
-    imageUrl:
-      'https://images.unsplash.com/photo-1534723452862-4c874018d66d?auto=format&fit=crop&w=500&q=80',
+    image: SABZI_STORE_IMG,
   },
   {
     id: 'store-4',
@@ -161,8 +190,18 @@ export const NEARBY_STORES: StoreItem[] = [
     reviewCount: 295,
     distance: '0.9 km',
     isOpen: true,
-    imageUrl:
-      'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?auto=format&fit=crop&w=500&q=80',
+    image: DAIRY_STORE_IMG,
+  },
+  {
+    id: 'store-5',
+    name: 'Verma Fresh Mart',
+    subtitle: 'Fruits, Vegetables & Groceries',
+    rating: 4.7,
+    reviewCount: 412,
+    distance: '1.5 km',
+    isOpen: true,
+    image:
+      'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=600&q=80',
   },
 ];
 
@@ -175,7 +214,7 @@ export const POPULAR_PRODUCTS: ProductItem[] = [
     price: 245,
     mrp: 279,
     discountLabel: '12% OFF',
-    storeName: 'Gupta General Store',
+    storeName: 'Gupta Kirana Store',
     imageUrl:
       'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=400&q=80',
   },
@@ -197,7 +236,7 @@ export const POPULAR_PRODUCTS: ProductItem[] = [
     price: 27,
     mrp: 30,
     discountLabel: '10% OFF',
-    storeName: 'Verma Fresh Mart',
+    storeName: 'Ramesh Sabzi Bhandar',
     imageUrl:
       'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=400&q=80',
   },
@@ -209,30 +248,31 @@ export const POPULAR_PRODUCTS: ProductItem[] = [
     price: 34,
     mrp: 40,
     discountLabel: '15% OFF',
-    storeName: 'Verma Fresh Mart',
+    storeName: 'Ramesh Sabzi Bhandar',
     imageUrl:
       'https://images.unsplash.com/photo-1546470427-e26264be0b11?auto=format&fit=crop&w=400&q=80',
   },
   {
     id: 'prod-5',
+    name: 'Fresh Banana',
+    categoryId: 'fruits',
+    unit: '1 dozen',
+    price: 48,
+    mrp: 55,
+    discountLabel: '12% OFF',
+    storeName: 'Ramesh Sabzi Bhandar',
+    imageUrl:
+      'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&q=80',
+  },
+  {
+    id: 'prod-6',
     name: 'Basmati Rice',
     categoryId: 'staples',
     unit: '1 kg',
     price: 119,
-    storeName: 'Sharma Kirana Store',
+    storeName: 'Sharma General Store',
     imageUrl:
       'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 'prod-6',
-    name: 'Toor Dal',
-    categoryId: 'staples',
-    unit: '1 kg',
-    price: 118,
-    mrp: 135,
-    storeName: 'Gupta General Store',
-    imageUrl:
-      'https://images.unsplash.com/photo-1585996746233-d0eb1a382214?auto=format&fit=crop&w=400&q=80',
   },
   {
     id: 'prod-7',
@@ -240,60 +280,78 @@ export const POPULAR_PRODUCTS: ProductItem[] = [
     categoryId: 'snacks',
     unit: '800 g',
     price: 95,
-    storeName: 'Sharma Kirana Store',
+    storeName: 'Gupta Kirana Store',
     imageUrl:
       'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=400&q=80',
   },
   {
     id: 'prod-8',
-    name: 'Tata Salt',
-    categoryId: 'oil-masala',
-    unit: '1 kg',
-    price: 24,
-    mrp: 26,
-    discountLabel: '8% OFF',
-    storeName: 'Gupta General Store',
+    name: 'Fresh Paneer',
+    categoryId: 'dairy',
+    unit: '200 g',
+    price: 85,
+    mrp: 95,
+    discountLabel: '10% OFF',
+    storeName: 'Apna Dairy Store',
     imageUrl:
-      'https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?auto=format&fit=crop&w=400&q=80',
+      'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80',
   },
 ];
 
-export const DAILY_OFFERS: OfferItem[] = [
-  {
-    id: 'offer-1',
-    title: 'Roz ki zaroorat,\nroz ki bachat!',
-    subtitle: 'Groceries & kitchen staples',
-    badgeText: 'Up to 30% OFF',
-    ctaLabel: 'Shop Now',
-    backgroundColor: '#6D28D9',
-    accentColor: '#FF8A00',
-    textColor: '#FFFFFF',
-    imageUrl:
-      'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 'offer-2',
-    title: 'Grocery par\nbachat hi bachat!',
-    subtitle: 'Household Essentials',
-    badgeText: 'Up to 40% OFF',
-    ctaLabel: 'Shop Now',
-    backgroundColor: '#FFF4E5',
-    accentColor: '#FF8A00',
-    textColor: '#222222',
-    imageUrl:
-      'https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 'offer-3',
-    title: 'First Order Special\nFlat ₹100 OFF',
-    subtitle: 'On your first order',
-    badgeText: 'Use Code: APNA100',
-    ctaLabel: 'Apply Code',
-    code: 'APNA100',
-    backgroundColor: '#F3EEFF',
-    accentColor: '#6D28D9',
-    textColor: '#222222',
-    imageUrl:
-      'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=400&q=80',
-  },
-];
+export function getDailyOffers(language: AppLanguage): OfferItem[] {
+  if (language === 'hi') {
+    return [
+      {
+        id: 'offer-1',
+        title: 'स्पेशल ऑफर',
+        subtitle: 'स्थानीय स्टोर से',
+        badgePrefix: 'छूट तक',
+        badgeHighlight: '30% OFF',
+        backgroundColor: '#6D28D9',
+        accentColor: '#FF8A00',
+        textColor: '#FFFFFF',
+        image: OFFERS_BAG_IMG,
+      },
+      {
+        id: 'offer-2',
+        title: 'पहला ऑर्डर ऑफर',
+        subtitle: 'कोड APNA100 लगाएं',
+        badgePrefix: 'सीधी बचत',
+        badgeHighlight: '₹100 OFF',
+        code: 'APNA100',
+        backgroundColor: '#5B21B6',
+        accentColor: '#FF8A00',
+        textColor: '#FFFFFF',
+        image: OFFERS_BAG_IMG,
+      },
+    ];
+  }
+
+  return [
+    {
+      id: 'offer-1',
+      title: 'Special Offers',
+      subtitle: 'from Local Stores',
+      badgePrefix: 'Up to',
+      badgeHighlight: '30% OFF',
+      backgroundColor: '#6D28D9',
+      accentColor: '#FF8A00',
+      textColor: '#FFFFFF',
+      image: OFFERS_BAG_IMG,
+    },
+    {
+      id: 'offer-2',
+      title: 'First Order Deal',
+      subtitle: 'Use Code: APNA100',
+      badgePrefix: 'Flat',
+      badgeHighlight: '₹100 OFF',
+      code: 'APNA100',
+      backgroundColor: '#5B21B6',
+      accentColor: '#FF8A00',
+      textColor: '#FFFFFF',
+      image: OFFERS_BAG_IMG,
+    },
+  ];
+}
+
+export const DAILY_OFFERS: OfferItem[] = getDailyOffers('en');

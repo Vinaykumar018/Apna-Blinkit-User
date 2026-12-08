@@ -1,58 +1,104 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { APP_CONFIG } from '@/core/constants/appConstants';
 import { theme } from '@/core/theme';
 import { CategorySection } from '@/features/home/components/CategorySection';
 import { HeroBanner } from '@/features/home/components/HeroBanner';
 import { HomeHeader } from '@/features/home/components/HomeHeader';
+import { LocationSelector } from '@/features/home/components/LocationSelector';
 import { NearbyStores } from '@/features/home/components/NearbyStores';
 import { OffersSection } from '@/features/home/components/OffersSection';
 import { PopularProducts } from '@/features/home/components/PopularProducts';
 import { SearchBar } from '@/features/home/components/SearchBar';
-import {
-  DAILY_OFFERS,
-  HERO_BANNERS,
-  HOME_CATEGORIES,
-  NEARBY_STORES,
-  POPULAR_PRODUCTS,
-} from '@/features/home/data/homeMockData';
-import { decrementCartItem, incrementCartItem, setSelectedTown } from '@/store';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { ServiceHighlights } from '@/features/home/components/ServiceHighlights';
+import { useHomeData } from '@/features/home/hooks/useHomeData';
+import { CategoryItem } from '@/features/home/types/home.types';
+import { StoreCategoryFilter } from '@/features/stores/types/stores.types';
+import { normalizeStoreCategoryFilter } from '@/features/stores/utils/storeCategoryFilter';
+import { LanguageSelectionModal } from '@/shared/components/LanguageSelectionModal';
+import { ProductCard } from '@/shared/components/ProductCard';
+import { SectionHeader } from '@/shared/components/SectionHeader';
+import { TownSelectionModal } from '@/shared/components/TownSelectionModal';
 
 export function HomeScreen() {
   const router = useRouter();
-  const dispatch = useAppDispatch();
-  const selectedTown = useAppSelector((state) => state.app.selectedTown);
-  const cartQuantities = useAppSelector((state) => state.app.cartQuantities);
+  const filterNonceRef = useRef(0);
+  const {
+    selectedTown,
+    language,
+    copy,
+    cartQuantities,
+    cartCount,
+    searchQuery,
+    setSearchQuery,
+    isSearching,
+    isTownModalVisible,
+    setIsTownModalVisible,
+    isLanguageModalVisible,
+    setIsLanguageModalVisible,
+    hasUnreadNotifications,
+    banners,
+    categories,
+    serviceHighlights,
+    stores,
+    products,
+    searchProductResults,
+    offers,
+    handleSelectTown,
+    handleSelectLanguage,
+    handleIncrementProduct,
+    handleDecrementProduct,
+    handleAddSearchProduct,
+    handleNotificationsPress,
+    handleVoiceSearchPress,
+    handleOfferPress,
+  } = useHomeData();
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [isTownModalVisible, setIsTownModalVisible] = useState(false);
-
-  const filteredProducts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return POPULAR_PRODUCTS.filter((product) => {
-      const matchesCategory =
-        !selectedCategoryId || product.categoryId === selectedCategoryId;
-      const matchesQuery =
-        !query ||
-        product.name.toLowerCase().includes(query) ||
-        product.storeName.toLowerCase().includes(query);
-      return matchesCategory && matchesQuery;
+  const navigateToStores = (category: StoreCategoryFilter = 'all') => {
+    filterNonceRef.current += 1;
+    router.push({
+      pathname: '/stores',
+      params: {
+        category,
+        filterNonce: String(filterNonceRef.current),
+      },
     });
-  }, [searchQuery, selectedCategoryId]);
+  };
+
+  const handleSelectCategory = (category: CategoryItem) => {
+    navigateToStores(normalizeStoreCategoryFilter(category.storeCategory ?? category.id));
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <HomeHeader
-        selectedTown={selectedTown}
-        onLocationPress={() => setIsTownModalVisible(true)}
-        onProfilePress={() => router.push('/profile')}
-      />
-      <SearchBar value={searchQuery} onChangeText={setSearchQuery} />
+        cartCount={cartCount}
+        hasUnreadNotifications={hasUnreadNotifications}
+        language={language}
+        languageLabel={copy.languageLabel}
+        tagline={copy.tagline}
+        onLanguagePress={() => setIsLanguageModalVisible(true)}
+        onNotificationsPress={handleNotificationsPress}
+        onCartPress={() => router.push('/cart')}
+      >
+        <LocationSelector
+          selectedTown={selectedTown}
+          deliveringToLabel={copy.deliveringTo}
+          subtext={copy.deliverySubtext}
+          language={language}
+          onPress={() => setIsTownModalVisible(true)}
+        />
+
+        <SearchBar
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onVoicePress={handleVoiceSearchPress}
+          placeholder={copy.searchPlaceholder}
+          language={language}
+        />
+      </HomeHeader>
 
       <ScrollView
         style={styles.scroll}
@@ -60,72 +106,145 @@ export function HomeScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <HeroBanner
-          banners={HERO_BANNERS}
-          onShopNowPress={() => setSelectedCategoryId(null)}
-          onExploreStoresPress={() => router.push('/categories')}
-        />
+        {isSearching ? (
+          <View style={styles.searchResultsSection}>
+            <SectionHeader
+              title={`${copy.searchResultsTitle} (${searchProductResults.length})`}
+              actionLabel={copy.viewAll}
+              onActionPress={() => router.push('/search')}
+              iconName="search"
+              iconColor={theme.colors.primary}
+            />
+
+            {searchProductResults.length === 0 ? (
+              <View style={styles.emptySearchCard}>
+                <Text style={styles.emptySearchText}>{copy.noMatchingProducts}</Text>
+              </View>
+            ) : (
+              <View style={styles.searchResultsList}>
+                {searchProductResults.map((item) => (
+                  <ProductCard
+                    key={item.id}
+                    variant="search"
+                    product={{
+                      id: item.id,
+                      name: item.name,
+                      unit: item.weight,
+                      price: item.price,
+                      mrp: item.mrp,
+                      discountLabel: item.discountLabel,
+                      imageUrl: item.imageUrl,
+                      inStock: item.inStock,
+                    }}
+                    quantity={cartQuantities[item.id] ?? 0}
+                    storeIsOpen={item.storeIsOpen}
+                    storeMeta={{
+                      storeName: item.storeName,
+                      rating: item.storeRating,
+                      reviewCount: item.storeReviewCount,
+                      distanceKm: item.storeDistanceKm,
+                      availabilityLabel: item.availabilityLabel,
+                      availabilityTone: item.availabilityTone,
+                      onStorePress: () =>
+                        router.push({
+                          pathname: '/store/[id]',
+                          params: { id: item.storeId },
+                        }),
+                    }}
+                    onPress={() => {
+                      if (item.catalogueProductId) {
+                        router.push({
+                          pathname: '/product/[id]',
+                          params: {
+                            id: item.catalogueProductId,
+                            storeId: item.storeId,
+                          },
+                        });
+                        return;
+                      }
+                      router.push({
+                        pathname: '/store/[id]',
+                        params: { id: item.storeId },
+                      });
+                    }}
+                    onAddPress={() => handleAddSearchProduct(item)}
+                    onDecrementPress={() => handleDecrementProduct(item.id)}
+                  />
+                ))}
+              </View>
+            )}
+          </View>
+        ) : (
+          <HeroBanner
+            banners={banners}
+            language={language}
+            onShopNowPress={() => navigateToStores('all')}
+          />
+        )}
 
         <CategorySection
-          categories={HOME_CATEGORIES}
-          selectedCategoryId={selectedCategoryId}
-          onSelectCategory={setSelectedCategoryId}
-          onViewAllPress={() => router.push('/categories')}
+          title={copy.shopByCategory}
+          actionLabel={copy.viewAll}
+          categories={categories}
+          language={language}
+          onSelectCategory={handleSelectCategory}
+          onAllCategoriesPress={() => navigateToStores('all')}
         />
 
-        <NearbyStores town={selectedTown} stores={NEARBY_STORES} />
+        <ServiceHighlights items={serviceHighlights} language={language} />
+
+        <NearbyStores
+          title={copy.nearbyLocalStores}
+          actionLabel={copy.seeAll}
+          openNowLabel={copy.openNow}
+          closedLabel={copy.closed}
+          shopNowLabel={copy.shopNow}
+          emptyLabel={copy.noMatchingStores}
+          stores={stores}
+          language={language}
+          onExploreStore={(store) =>
+            router.push({ pathname: '/store/[id]', params: { id: store.id } })
+          }
+          onViewAllPress={() => navigateToStores('all')}
+        />
+
+        <OffersSection
+          offers={offers}
+          language={language}
+          onOfferPress={(offer) => {
+            if (offer.code) {
+              handleOfferPress(offer);
+              return;
+            }
+            navigateToStores('all');
+          }}
+        />
 
         <PopularProducts
-          products={filteredProducts}
+          title={copy.popularProducts}
+          actionLabel={copy.viewAll}
+          emptyLabel={copy.noMatchingProducts}
+          products={products}
           cartQuantities={cartQuantities}
-          onIncrement={(id) => dispatch(incrementCartItem(id))}
-          onDecrement={(id) => dispatch(decrementCartItem(id))}
+          onIncrement={handleIncrementProduct}
+          onDecrement={handleDecrementProduct}
+          onViewAllPress={() => router.push('/search')}
         />
-
-        <OffersSection offers={DAILY_OFFERS} />
       </ScrollView>
 
-      <Modal
+      <TownSelectionModal
         visible={isTownModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setIsTownModalVisible(false)}
-      >
-        <Pressable
-          style={styles.modalBackdrop}
-          onPress={() => setIsTownModalVisible(false)}
-        >
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Select Delivery Location</Text>
-            <Text style={styles.modalSubtitle}>
-              Currently serving trusted local stores in:
-            </Text>
+        selectedTown={selectedTown}
+        onSelectTown={handleSelectTown}
+        onClose={() => setIsTownModalVisible(false)}
+      />
 
-            {APP_CONFIG.serviceableTowns.map((town) => {
-              const isSelected = town === selectedTown;
-              return (
-                <Pressable
-                  key={town}
-                  onPress={() => {
-                    dispatch(setSelectedTown(town));
-                    setIsTownModalVisible(false);
-                  }}
-                  style={[styles.townOption, isSelected && styles.townOptionActive]}
-                >
-                  <Text
-                    style={[
-                      styles.townOptionText,
-                      isSelected && styles.townOptionTextActive,
-                    ]}
-                  >
-                    {town}, Uttar Pradesh
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </Pressable>
-      </Modal>
+      <LanguageSelectionModal
+        visible={isLanguageModalVisible}
+        selectedLanguage={language}
+        onSelect={handleSelectLanguage}
+        onClose={() => setIsLanguageModalVisible(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -140,50 +259,25 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   scrollContent: {
-    paddingTop: theme.spacing.md,
+    paddingTop: 12,
     paddingBottom: theme.spacing.lg,
-    gap: theme.spacing.lg,
+    gap: 20,
   },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    justifyContent: 'center',
-    padding: theme.spacing.lg,
+  searchResultsSection: {
+    paddingHorizontal: theme.spacing.md,
   },
-  modalCard: {
+  searchResultsList: {
+    gap: 10,
+  },
+  emptySearchCard: {
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.sm,
+    borderRadius: theme.radius.md + 2,
+    padding: theme.spacing.md,
+    alignItems: 'center',
   },
-  modalTitle: {
-    color: theme.colors.text,
-    fontFamily: theme.typography.fonts.bold,
-    fontSize: theme.typography.sizes.lg,
-  },
-  modalSubtitle: {
+  emptySearchText: {
     color: theme.colors.textMuted,
-    fontFamily: theme.typography.fonts.regular,
-    fontSize: theme.typography.sizes.sm,
-    marginBottom: theme.spacing.xs,
-  },
-  townOption: {
-    padding: 14,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  townOptionActive: {
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.primaryLight,
-  },
-  townOptionText: {
-    color: theme.colors.text,
     fontFamily: theme.typography.fonts.medium,
     fontSize: theme.typography.sizes.sm,
-  },
-  townOptionTextActive: {
-    color: theme.colors.primary,
-    fontFamily: theme.typography.fonts.semiBold,
   },
 });

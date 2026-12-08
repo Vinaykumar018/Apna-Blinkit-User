@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { theme } from '@/core/theme';
 import { formatPrice } from '@/core/utils/formatters';
@@ -8,6 +8,9 @@ import { ProductItem } from '@/features/home/types/home.types';
 import { SectionHeader } from '@/shared/components/SectionHeader';
 
 interface PopularProductsProps {
+  title?: string;
+  actionLabel?: string;
+  emptyLabel?: string;
   products: ProductItem[];
   cartQuantities: Record<string, number>;
   onIncrement: (productId: string) => void;
@@ -16,37 +19,44 @@ interface PopularProductsProps {
 }
 
 export function PopularProducts({
+  title = 'Popular Products',
+  actionLabel = 'View All',
+  emptyLabel = 'No matching groceries found.',
   products,
   cartQuantities,
   onIncrement,
   onDecrement,
   onViewAllPress,
 }: PopularProductsProps) {
-  const { width } = useWindowDimensions();
-  const columns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
-  const horizontalPadding = theme.spacing.md * 2;
-  const gap = 12;
-  const cardWidth = (width - horizontalPadding - gap * (columns - 1)) / columns;
-
   return (
     <View style={styles.section}>
-      <SectionHeader
-        title="Popular Products"
-        actionLabel="View All"
-        onActionPress={onViewAllPress}
-      />
+      <View style={styles.headerPadding}>
+        <SectionHeader
+          title={title}
+          actionLabel={actionLabel}
+          onActionPress={onViewAllPress}
+          iconName="flash"
+          iconColor={theme.colors.accent}
+        />
+      </View>
 
       {products.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyText}>No matching groceries found.</Text>
+        <View style={styles.emptyWrap}>
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyText}>{emptyLabel}</Text>
+          </View>
         </View>
       ) : (
-        <View style={[styles.grid, { gap }]}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
           {products.map((product) => {
             const qty = cartQuantities[product.id] ?? 0;
 
             return (
-              <View key={product.id} style={[styles.card, { width: cardWidth }]}>
+              <View key={product.id} style={styles.card}>
                 <View style={styles.imageBox}>
                   <Image
                     source={{ uri: product.imageUrl }}
@@ -67,6 +77,17 @@ export function PopularProducts({
                   </Text>
                   <Text style={styles.unit}>{product.unit}</Text>
 
+                  <View style={styles.vendorRow}>
+                    <Ionicons
+                      name="storefront-outline"
+                      size={10}
+                      color={theme.colors.primary}
+                    />
+                    <Text style={styles.vendorName} numberOfLines={1}>
+                      {product.storeName}
+                    </Text>
+                  </View>
+
                   <View style={styles.priceRow}>
                     <Text style={styles.price}>{formatPrice(product.price)}</Text>
                     {product.mrp ? (
@@ -74,19 +95,12 @@ export function PopularProducts({
                     ) : null}
                   </View>
 
-                  <View style={styles.storeTag}>
-                    <Ionicons name="storefront-outline" size={11} color={theme.colors.primary} />
-                    <Text style={styles.storeName} numberOfLines={1}>
-                      {product.storeName}
-                    </Text>
-                  </View>
-
                   {qty === 0 ? (
                     <Pressable
                       onPress={() => onIncrement(product.id)}
                       style={styles.addButton}
                     >
-                      <Text style={styles.addButtonText}>ADD +</Text>
+                      <Text style={styles.addButtonText}>Add +</Text>
                     </Pressable>
                   ) : (
                     <View style={styles.stepper}>
@@ -95,7 +109,7 @@ export function PopularProducts({
                         style={styles.stepperBtn}
                         hitSlop={6}
                       >
-                        <Ionicons name="remove" size={16} color={theme.colors.surface} />
+                        <Ionicons name="remove" size={14} color={theme.colors.surface} />
                       </Pressable>
                       <Text style={styles.stepperQty}>{qty}</Text>
                       <Pressable
@@ -103,7 +117,7 @@ export function PopularProducts({
                         style={styles.stepperBtn}
                         hitSlop={6}
                       >
-                        <Ionicons name="add" size={16} color={theme.colors.surface} />
+                        <Ionicons name="add" size={14} color={theme.colors.surface} />
                       </Pressable>
                     </View>
                   )}
@@ -111,7 +125,7 @@ export function PopularProducts({
               </View>
             );
           })}
-        </View>
+        </ScrollView>
       )}
     </View>
   );
@@ -119,12 +133,13 @@ export function PopularProducts({
 
 const styles = StyleSheet.create({
   section: {
-    paddingHorizontal: theme.spacing.md,
-    marginTop: theme.spacing.xs,
+    marginTop: 2,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  headerPadding: {
+    paddingHorizontal: theme.spacing.md,
+  },
+  emptyWrap: {
+    paddingHorizontal: theme.spacing.md,
   },
   emptyCard: {
     backgroundColor: theme.colors.surface,
@@ -139,15 +154,25 @@ const styles = StyleSheet.create({
     fontFamily: theme.typography.fonts.medium,
     fontSize: theme.typography.sizes.sm,
   },
+  scrollContent: {
+    paddingHorizontal: theme.spacing.md,
+    gap: 10,
+  },
   card: {
+    width: 136,
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md + 2,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: 'rgba(109, 40, 217, 0.07)',
     overflow: 'hidden',
+    shadowColor: theme.colors.primaryDark,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
   },
   imageBox: {
-    height: 110,
+    height: 82,
     backgroundColor: theme.colors.background,
   },
   image: {
@@ -156,82 +181,82 @@ const styles = StyleSheet.create({
   },
   discountBadge: {
     position: 'absolute',
-    top: 8,
-    left: 8,
-    backgroundColor: theme.colors.accent,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    top: 6,
+    left: 6,
+    backgroundColor: theme.colors.error,
+    paddingHorizontal: 6,
+    paddingVertical: 2.5,
     borderRadius: 6,
   },
   discountText: {
     color: theme.colors.surface,
     fontFamily: theme.typography.fonts.bold,
-    fontSize: 10,
+    fontSize: 9,
   },
   body: {
-    padding: 10,
-    gap: 4,
+    padding: 8,
+    gap: 3,
   },
   name: {
     color: theme.colors.text,
     fontFamily: theme.typography.fonts.semiBold,
-    fontSize: 13,
+    fontSize: 12.5,
   },
   unit: {
     color: theme.colors.textMuted,
     fontFamily: theme.typography.fonts.regular,
-    fontSize: 11,
+    fontSize: 10.5,
+  },
+  vendorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: theme.colors.primaryLight,
+    paddingHorizontal: 5,
+    paddingVertical: 2.5,
+    borderRadius: 5,
+    marginTop: 1,
+  },
+  vendorName: {
+    flex: 1,
+    color: theme.colors.primary,
+    fontFamily: theme.typography.fonts.medium,
+    fontSize: 9.5,
   },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 6,
+    gap: 5,
     marginTop: 2,
   },
   price: {
     color: theme.colors.text,
     fontFamily: theme.typography.fonts.bold,
-    fontSize: 15,
+    fontSize: 14,
   },
   mrp: {
     color: theme.colors.textMuted,
     fontFamily: theme.typography.fonts.regular,
-    fontSize: 11,
+    fontSize: 10.5,
     textDecorationLine: 'line-through',
   },
-  storeTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: theme.colors.primaryLight,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    borderRadius: 6,
-    marginTop: 2,
-  },
-  storeName: {
-    flex: 1,
-    color: theme.colors.primary,
-    fontFamily: theme.typography.fonts.medium,
-    fontSize: 10,
-  },
   addButton: {
-    marginTop: 6,
+    marginTop: 4,
     backgroundColor: theme.colors.primary,
     borderRadius: theme.radius.sm,
-    paddingVertical: 8,
+    paddingVertical: 6.5,
     alignItems: 'center',
   },
   addButtonText: {
     color: theme.colors.surface,
-    fontFamily: theme.typography.fonts.bold,
+    fontFamily: theme.typography.fonts.semiBold,
     fontSize: 12,
   },
   stepper: {
-    marginTop: 6,
+    marginTop: 4,
     backgroundColor: theme.colors.primary,
     borderRadius: theme.radius.sm,
-    paddingVertical: 5,
+    paddingVertical: 4.5,
     paddingHorizontal: 8,
     flexDirection: 'row',
     alignItems: 'center',
@@ -243,6 +268,6 @@ const styles = StyleSheet.create({
   stepperQty: {
     color: theme.colors.surface,
     fontFamily: theme.typography.fonts.bold,
-    fontSize: 13,
+    fontSize: 12.5,
   },
 });
