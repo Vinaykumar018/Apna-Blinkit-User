@@ -2,6 +2,11 @@
 
 React Native + Expo (TypeScript) customer mobile application for **Apna Blinkit** (*"Apni dukaan, ab aapke ghar!"*).
 
+## Project handoff
+
+- [Integration plan](docs/INTEGRATION_PLAN.md) — backend contract, phases, dependencies and acceptance criteria.
+- [Work tracker](docs/TRACKER.md) — current state and the exact next task for another developer or laptop.
+
 ## Tech Stack
 
 - **React Native + Expo (SDK 58)** with **TypeScript**
